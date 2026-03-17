@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lohneinreihung USZ — OA & LOA</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:#f4f6fb;color:#111827;min-height:100vh;display:flex;flex-direction:column}
+
+header{background:#fff;border-bottom:1px solid #e8eaf0;padding:1rem 2rem;display:flex;align-items:center;gap:1rem}
+.usz-badge{background:#1a56db;color:#fff;font-weight:700;font-size:.8rem;padding:.35rem .75rem;border-radius:6px;letter-spacing:.06em}
+header h1{font-size:.95rem;font-weight:500;color:#4b5563}
+
+main{flex:1;display:flex;align-items:flex-start;justify-content:center;padding:3rem 1.5rem}
+.container{width:100%;max-width:660px}
+
+.progress-wrap{margin-bottom:2rem}
+.progress-bar{display:flex;gap:.4rem;margin-bottom:.6rem}
+.ps{flex:1;height:3px;background:#e2e6f0;border-radius:99px;transition:background .3s}
+.ps.active{background:#1a56db}
+.ps.done{background:#1a56db}
+.progress-label{font-size:.75rem;color:#9ca3af}
+
+.card{background:#fff;border-radius:16px;padding:2.5rem;box-shadow:0 1px 3px rgba(0,0,0,.06),0 4px 20px rgba(0,0,0,.04);border:1px solid #f0f1f6}
+
+.step{display:none;animation:fadeUp .22s ease}
+.step.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+.step-num{font-size:.7rem;font-weight:700;color:#1a56db;text-transform:uppercase;letter-spacing:.1em;margin-bottom:.4rem}
+.step-title{font-size:1.45rem;font-weight:700;color:#111827;margin-bottom:.4rem}
+.step-desc{font-size:.875rem;color:#6b7280;margin-bottom:1.75rem;line-height:1.6}
+
+.field{margin-bottom:1.6rem}
+.field-label{display:block;font-size:.875rem;font-weight:600;color:#374151;margin-bottom:.65rem}
+.field-hint{font-size:.8rem;color:#9ca3af;margin-top:.35rem;line-height:1.5}
+
+.radio-group{display:flex;flex-direction:column;gap:.5rem}
+.radio-card{display:flex;align-items:flex-start;gap:.85rem;padding:.9rem 1.1rem;border:1.5px solid #e5e7eb;border-radius:10px;cursor:pointer;transition:all .15s;user-select:none}
+.radio-card:hover{border-color:#93c5fd;background:#f8fbff}
+.radio-card input{display:none}
+.ri{width:17px;height:17px;border:2px solid #d1d5db;border-radius:50%;flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.ri::after{content:'';width:7px;height:7px;border-radius:50%;background:#fff;opacity:0;transition:opacity .15s}
+.radio-card.sel{border-color:#1a56db;background:#f0f5ff}
+.radio-card.sel .ri{border-color:#1a56db;background:#1a56db}
+.radio-card.sel .ri::after{opacity:1}
+.rc-title{font-size:.875rem;font-weight:600;color:#111827}
+.rc-desc{font-size:.78rem;color:#6b7280;margin-top:.15rem;line-height:1.4}
+
+.toggle-group{display:flex;gap:.5rem}
+.tbtn{flex:1;padding:.65rem;border:1.5px solid #e5e7eb;border-radius:8px;background:#fff;font-size:.875rem;font-weight:500;color:#6b7280;cursor:pointer;transition:all .15s;font-family:inherit;text-align:center}
+.tbtn:hover{border-color:#93c5fd;color:#1a56db}
+.tbtn.sel{border-color:#1a56db;background:#f0f5ff;color:#1a56db}
+
+.slider-wrap{padding:.25rem 0}
+.slider-track{display:flex;align-items:center;gap:1rem}
+input[type=range]{-webkit-appearance:none;flex:1;height:4px;background:#e5e7eb;border-radius:99px;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#1a56db;cursor:pointer;box-shadow:0 0 0 3px rgba(26,86,219,.15)}
+.slider-val{min-width:76px;text-align:center;font-size:.9rem;font-weight:700;color:#1a56db;background:#f0f5ff;padding:.35rem .65rem;border-radius:8px}
+.slider-labels{display:flex;justify-content:space-between;margin-top:.4rem}
+.slider-labels span{font-size:.72rem;color:#9ca3af}
+input[type=number]{width:85px;padding:.6rem .85rem;border:1.5px solid #e5e7eb;border-radius:8px;font-size:.95rem;font-family:inherit;color:#111827;outline:none;transition:border-color .15s}
+input[type=number]:focus{border-color:#1a56db}
+
+hr.div{border:none;border-top:1px solid #f0f1f6;margin:1.5rem 0}
+.sub-title{font-size:.72rem;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:.09em;margin-bottom:1.1rem}
+
+.nav{display:flex;justify-content:space-between;align-items:center;margin-top:2.25rem}
+.btn{padding:.75rem 1.6rem;border-radius:10px;font-size:.875rem;font-weight:600;cursor:pointer;transition:all .15s;border:none;font-family:inherit}
+.btn-p{background:#1a56db;color:#fff;box-shadow:0 1px 4px rgba(26,86,219,.3)}
+.btn-p:hover{background:#1447c5;transform:translateY(-1px);box-shadow:0 3px 10px rgba(26,86,219,.35)}
+.btn-s{background:#fff;color:#6b7280;border:1.5px solid #e5e7eb}
+.btn-s:hover{border-color:#d1d5db;color:#374151}
+.btn-ghost{background:transparent;color:#6b7280;padding-left:0}
+.btn-ghost:hover{color:#374151}
+
+.err{font-size:.78rem;color:#dc2626;margin-top:.4rem;display:none}
+.cond{display:none}
+.cond.vis{display:block}
+
+/* ── Result ──────────────────────────────────── */
+.res-head{text-align:center;margin-bottom:1.75rem}
+.res-badge{display:inline-flex;align-items:center;gap:.45rem;background:#f0f5ff;color:#1a56db;font-size:.75rem;font-weight:700;padding:.35rem .9rem;border-radius:99px;margin-bottom:.9rem;letter-spacing:.04em}
+.res-badge .dot{width:6px;height:6px;border-radius:50%;background:#1a56db}
+.res-main{font-size:1.7rem;font-weight:800;color:#111827;margin-bottom:.35rem;letter-spacing:-.02em}
+.res-sub{font-size:.875rem;color:#6b7280}
+
+/* Main salary card */
+.sal-block{background:linear-gradient(135deg,#1a56db 0%,#1244c0 100%);border-radius:14px;padding:1.75rem;color:#fff;margin-bottom:1rem}
+.sal-label{font-size:.7rem;font-weight:600;opacity:.7;text-transform:uppercase;letter-spacing:.07em;margin-bottom:.35rem}
+.sal-amount{font-size:2.1rem;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.sal-per{font-size:.8rem;opacity:.65;margin-top:.2rem}
+.sal-grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:1.1rem}
+.sal-item{background:rgba(255,255,255,.13);border-radius:8px;padding:.65rem .9rem}
+.sal-item-label{font-size:.68rem;opacity:.65;margin-bottom:.2rem}
+.sal-item-val{font-size:.95rem;font-weight:700}
+
+
+/* Info list */
+.info-list{display:flex;flex-direction:column;gap:.6rem;margin-bottom:1.1rem}
+.ii{display:flex;align-items:flex-start;gap:.8rem;padding:.9rem 1.1rem;border-radius:10px;border-left:3px solid #e5e7eb;background:#f9fafb}
+.ii.pos{border-left-color:#10b981;background:#f0fdf4}
+.ii.warn{border-left-color:#f59e0b;background:#fffbeb}
+.ii.info{border-left-color:#1a56db;background:#f0f5ff}
+.ii-icon{font-size:.95rem;flex-shrink:0;margin-top:1px}
+.ii-text{font-size:.835rem;color:#374151;line-height:1.55}
+.ii-text strong{color:#111827}
+
+.footer-note{font-size:.74rem;color:#9ca3af;text-align:center;margin-top:1.5rem;line-height:1.65}
+
+@media(max-width:600px){
+  .card{padding:1.5rem 1.1rem}
+  .sal-amount{font-size:1.6rem}
+  .sal-grid{grid-template-columns:1fr}
+  .band-block{flex-direction:column;align-items:flex-start}
+  .band-right{text-align:left}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <span class="usz-badge">USZ</span>
+  <h1>Lohneinreihung — Oberärzte &amp; Leitende Oberärzte</h1>
+</header>
+
+<main>
+<div class="container">
+
+  <div class="progress-wrap">
+    <div class="progress-bar">
+      <div class="ps active" id="ps1"></div>
+      <div class="ps" id="ps2"></div>
+      <div class="ps" id="ps3"></div>
+      <div class="ps" id="ps4"></div>
+    </div>
+    <div class="progress-label" id="prog-label">Schritt 1 von 3</div>
+  </div>
+
+  <div class="card">
+
+    <!-- STEP 1 -->
+    <div class="step active" id="step1">
+      <div class="step-num">Schritt 1 · Grundangaben</div>
+      <h2 class="step-title">Funktion &amp; Qualifikationen</h2>
+      <p class="step-desc">Wählen Sie Ihre angestrebte Funktion und geben Sie Ihre Titelqualifikationen an.</p>
+
+      <div class="field">
+        <label class="field-label">Angestrebte Funktion</label>
+        <div class="radio-group">
+          <label class="radio-card" onclick="pickRadio(this,'funktion','OA')">
+            <input type="radio" name="funktion" value="OA">
+            <div class="ri"></div>
+            <div>
+              <div class="rc-title">Oberarzt / Oberärztin (OA)</div>
+              <div class="rc-desc">Lohnklassen 22–23 · Selbstständige klinische Tätigkeit mit FMH Facharzttitel</div>
+            </div>
+          </label>
+          <label class="radio-card" onclick="pickRadio(this,'funktion','LOA')">
+            <input type="radio" name="funktion" value="LOA">
+            <div class="ri"></div>
+            <div>
+              <div class="rc-title">Leitender Oberarzt / Leitende Oberärztin (LOA)</div>
+              <div class="rc-desc">Lohnklassen 24–25 · Fachliche oder personelle Leitung eines Spezialgebiets</div>
+            </div>
+          </label>
+        </div>
+        <div class="err" id="err-funktion">Bitte wählen Sie eine Funktion.</div>
+      </div>
+
+      <div class="field">
+        <label class="field-label">FMH Facharzttitel</label>
+        <div class="radio-group">
+          <label class="radio-card" onclick="pickRadio(this,'fmh','1')">
+            <input type="radio" name="fmh" value="1">
+            <div class="ri"></div>
+            <div>
+              <div class="rc-title">1 FMH Facharzttitel</div>
+              <div class="rc-desc">Dr. med. oder äquivalenter ausländischer Abschluss</div>
+            </div>
+          </label>
+          <label class="radio-card" onclick="pickRadio(this,'fmh','2')">
+            <input type="radio" name="fmh" value="2">
+            <div class="ri"></div>
+            <div>
+              <div class="rc-title">2 oder mehr FMH Facharzttitel</div>
+              <div class="rc-desc">Relevantes Zusatzkriterium für LOA LK 25</div>
+            </div>
+          </label>
+        </div>
+        <div class="err" id="err-fmh">Bitte wählen Sie eine Option.</div>
+      </div>
+
+      <div class="nav">
+        <span></span>
+        <button class="btn btn-p" onclick="goStep(2)">Weiter →</button>
+      </div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="step" id="step2">
+      <div class="step-num">Schritt 2 · Berufserfahrung</div>
+      <h2 class="step-title">Erfahrung als OA</h2>
+      <p class="step-desc">Geben Sie Ihre gesamten anrechenbaren OA-Monate an.</p>
+
+      <div class="field">
+        <label class="field-label">Gesamte anrechenbare Erfahrungsmonate als OA</label>
+        <div class="slider-wrap">
+          <div class="slider-track">
+            <input type="range" id="sl" min="0" max="180" value="24" step="1" oninput="onSlider()">
+            <div class="slider-val" id="sl-val">24 Mt.</div>
+          </div>
+          <div class="slider-labels"><span>0 Mt.</span><span>180 Mt. (15 J.)</span></div>
+        </div>
+        <div class="field-hint" style="margin-top:.9rem">
+          Direkte Eingabe: &nbsp;
+          <input type="number" id="exp-input" min="0" max="300" value="24" oninput="onInput()">
+          &nbsp;Monate
+        </div>
+        <div class="field-hint" style="margin-top:.85rem;padding:.85rem 1rem;background:#f0f5ff;border-radius:8px;border-left:3px solid #93c5fd;line-height:1.6">
+          <strong style="color:#1a56db">Hinweis zu LOA:</strong> Auch für Leitende Oberärzte gilt die <strong>gesamte OA-Zeit</strong> als Berechnungsgrundlage — die Erfahrungsmonate beziehen sich auf alle anrechenbaren Monate als OA, einschliesslich der Zeit vor der LOA-Ernennung.<br><br>
+          <strong>Anrechenbar:</strong> Monate als OA (auch Teilzeit → zählt als 100%), ehem. Spitalarzt/-ärztin, mehrjährige Forschungsaufenthalte auf OA-Niveau (nach Ermessen der Klinikdirektion).<br>
+          <strong>Nicht anrechenbar:</strong> Monate als OA i.V. (in Vertretung).
+        </div>
+      </div>
+
+      <div class="nav">
+        <button class="btn btn-ghost" onclick="goStep(1)">← Zurück</button>
+        <button class="btn btn-p" onclick="goStep(3)">Weiter →</button>
+      </div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div class="step" id="step3">
+      <div class="step-num">Schritt 3 · Kriterien</div>
+      <h2 class="step-title">Weitere Voraussetzungen</h2>
+      <p class="step-desc">Die folgenden Kriterien bestimmen Ihre Lohnklasse.</p>
+
+      <!-- OA only -->
+      <div id="sec-oa">
+        <div class="field">
+          <label class="field-label">Mentoring &amp; Fachweiterbildung</label>
+          <p class="field-hint" style="margin-bottom:.65rem">Betreuen Sie aktiv Assistenzärzte und wirken Sie an der Fachweiterbildung mit? <em>(Pflichtkriterium für LK 23)</em></p>
+          <div class="toggle-group">
+            <button class="tbtn" id="tb-mentoring-ja" onclick="pickToggle('mentoring','ja')">Ja</button>
+            <button class="tbtn" id="tb-mentoring-nein" onclick="pickToggle('mentoring','nein')">Nein</button>
+          </div>
+        </div>
+        <hr class="div">
+      </div>
+
+      <!-- LOA only -->
+      <div class="cond" id="sec-loa">
+        <div class="field">
+          <label class="field-label">Zusatzausbildung</label>
+          <p class="field-hint" style="margin-bottom:.65rem">Klinischer Schwerpunkt, Subspezialisierung oder gleichwertige Zusatzqualifikation? <em>(Pflichtkriterium LOA)</em></p>
+          <div class="toggle-group">
+            <button class="tbtn" id="tb-zusatz-ja" onclick="pickToggle('zusatz','ja')">Ja</button>
+            <button class="tbtn" id="tb-zusatz-nein" onclick="pickToggle('zusatz','nein')">Nein</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label">Fachliche Führung Spezialgebiet</label>
+          <p class="field-hint" style="margin-bottom:.65rem">Leiten Sie fachlich ein Spezial-/Fachgebiet, einen Standort oder ein Forschungsgebiet? <em>(Pflichtkriterium LOA)</em></p>
+          <div class="toggle-group">
+            <button class="tbtn" id="tb-leitung-ja" onclick="pickToggle('leitung','ja')">Ja</button>
+            <button class="tbtn" id="tb-leitung-nein" onclick="pickToggle('leitung','nein')">Nein</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label">Komplexität des geführten Bereichs</label>
+          <div class="radio-group">
+            <label class="radio-card" onclick="pickRadio(this,'komp','hoch')">
+              <input type="radio" name="komp" value="hoch">
+              <div class="ri"></div>
+              <div>
+                <div class="rc-title">Hoch</div>
+                <div class="rc-desc">Spezialisierter Fachbereich mit klarer Führungsverantwortung</div>
+              </div>
+            </label>
+            <label class="radio-card" onclick="pickRadio(this,'komp','sehr_hoch')">
+              <input type="radio" name="komp" value="sehr_hoch">
+              <div class="ri"></div>
+              <div>
+                <div class="rc-title">Sehr hoch</div>
+                <div class="rc-desc">Hochkomplexer Bereich mit weitreichenden Entscheidungskompetenzen — Voraussetzung für LK 25</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label">Administrative &amp; personelle Führungsaufgaben</label>
+          <p class="field-hint" style="margin-bottom:.65rem">z.B. Zuweisermanagement, Klinikrepräsentation, Vorstand Fachgesellschaft <em>(Pflichtkriterium LK 25)</em></p>
+          <div class="toggle-group">
+            <button class="tbtn" id="tb-admin-ja" onclick="pickToggle('admin','ja')">Ja</button>
+            <button class="tbtn" id="tb-admin-nein" onclick="pickToggle('admin','nein')">Nein</button>
+          </div>
+        </div>
+
+        <hr class="div">
+        <div class="sub-title">Zusatzkriterien LK 25 — mind. eines erforderlich</div>
+
+        <div class="field">
+          <label class="field-label">Habilitation</label>
+          <div class="toggle-group">
+            <button class="tbtn" id="tb-habil-ja" onclick="pickToggle('habil','ja')">Ja — habilitiert (PD / Prof.)</button>
+            <button class="tbtn" id="tb-habil-nein" onclick="pickToggle('habil','nein')">Nein</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label">Master of Medical Education o.ä.</label>
+          <p class="field-hint" style="margin-bottom:.65rem">Durch HRM/ADI anerkannter Abschluss</p>
+          <div class="toggle-group">
+            <button class="tbtn" id="tb-mme-ja" onclick="pickToggle('mme','ja')">Ja</button>
+            <button class="tbtn" id="tb-mme-nein" onclick="pickToggle('mme','nein')">Nein</button>
+          </div>
+        </div>
+
+        <hr class="div">
+      </div>
+
+      <div class="field">
+        <label class="field-label">USZ ADI Pflichtkurse</label>
+        <p class="field-hint" style="margin-bottom:.65rem">Arbeitssicherheit, CIRS, BLS, GCP 1–2, Hämo-/Materio-/Pharmacovigilance, Gesundheitsökonomie- &amp; Ethik-Basismodule</p>
+        <div class="radio-group">
+          <label class="radio-card" onclick="pickRadio(this,'kurse','ja')">
+            <input type="radio" name="kurse" value="ja">
+            <div class="ri"></div>
+            <div><div class="rc-title">Vollständig absolviert</div></div>
+          </label>
+          <label class="radio-card" onclick="pickRadio(this,'kurse','laufend')">
+            <input type="radio" name="kurse" value="laufend">
+            <div class="ri"></div>
+            <div>
+              <div class="rc-title">In Absolvierung / noch nicht alle</div>
+              <div class="rc-desc">Bei externem Eintritt: innerhalb 2 Jahren nachzuholen</div>
+            </div>
+          </label>
+          <label class="radio-card" onclick="pickRadio(this,'kurse','nein')">
+            <input type="radio" name="kurse" value="nein">
+            <div class="ri"></div>
+            <div><div class="rc-title">Noch nicht begonnen</div></div>
+          </label>
+        </div>
+      </div>
+
+      <div class="nav">
+        <button class="btn btn-ghost" onclick="goStep(2)">← Zurück</button>
+        <button class="btn btn-p" onclick="calc()">Einreihung berechnen →</button>
+      </div>
+    </div>
+
+    <!-- STEP 4: Result -->
+    <div class="step" id="step4">
+      <div id="result-body"></div>
+      <div class="nav" style="justify-content:center;margin-top:1.75rem">
+        <button class="btn btn-s" onclick="restart()">↺ &nbsp;Neue Berechnung</button>
+      </div>
+    </div>
+
+  </div><!-- /card -->
+
+  <div class="footer-note">
+    Universitätsspital Zürich · Lohntabelle LR 01 &amp; 05, gültig ab 1.1.2026<br>
+    Merkblatt Lohneinstufung OA/LOA Version 4, gültig ab 1.10.2025<br>
+    Lohnangaben in CHF · Kein Rechtsanspruch auf eine bestimmte Einreihung
+  </div>
+
+</div>
+</main>
+
+<script>
+// ── Salary tables ──────────────────────────────────────────────────────────
+const T = {
+  22:{
+    LS1:{g:126715,m:9747.35},LS2:{g:128932,m:9917.85},LS3:{g:131151,m:10088.55},
+    LS4:{g:133366,m:10258.90},LS5:{g:135584,m:10429.55},LS6:{g:137805,m:10600.40},
+    LS7:{g:140023,m:10770.95},LS8:{g:142240,m:10941.50},LS9:{g:144459,m:11112.10},
+    LS10:{g:146673,m:11282.50},LS11:{g:148889,m:11453.05},LS12:{g:151106,m:11623.55},
+    LS13:{g:153324,m:11794.20},LS14:{g:155542,m:11964.70},LS15:{g:157761,m:12135.45},
+    LS16:{g:159980,m:12306.20},LS17:{g:162196,m:12476.65},LS18:{g:164097,m:12622.85},
+    LS19:{g:166000,m:12769.25},LS20:{g:167897,m:12915.15},LS21:{g:169797,m:13061.35},
+    LS22:{g:171700,m:13207.70},LS23:{g:173603,m:13354.05},LS24:{g:175501,m:13500.10},
+    LS25:{g:177399,m:13646.00},LS26:{g:179299,m:13792.30},LS27:{g:181204,m:13938.75},
+    LS28:{g:183103,m:14084.95},LS29:{g:185004,m:14231.05}
+  },
+  23:{
+    LS1:{g:135826,m:10448.15},LS2:{g:138203,m:10631.00},LS3:{g:140581,m:10813.90},
+    LS4:{g:142960,m:10996.90},LS5:{g:145336,m:11179.75},LS6:{g:147711,m:11362.35},
+    LS7:{g:150088,m:11545.25},LS8:{g:152465,m:11728.05},LS9:{g:154843,m:11911.00},
+    LS10:{g:157219,m:12093.85},LS11:{g:159597,m:12276.70},LS12:{g:161976,m:12459.65},
+    LS13:{g:164351,m:12642.40},LS14:{g:166727,m:12825.20},LS15:{g:169103,m:13007.90},
+    LS16:{g:171482,m:13190.90},LS17:{g:173859,m:13373.65},LS18:{g:175895,m:13530.30},
+    LS19:{g:177934,m:13687.20},LS20:{g:179970,m:13843.80},LS21:{g:182010,m:14000.75},
+    LS22:{g:184044,m:14157.20},LS23:{g:186082,m:14314.05},LS24:{g:188118,m:14470.70},
+    LS25:{g:190155,m:14627.40},LS26:{g:192195,m:14784.25},LS27:{g:194233,m:14941.10},
+    LS28:{g:196270,m:15097.65},LS29:{g:198307,m:15254.40}
+  },
+  24:{
+    LS1:{g:145639,m:11203.05},LS2:{g:148187,m:11399.05},LS3:{g:150735,m:11595.00},
+    LS4:{g:153283,m:11791.00},LS5:{g:155833,m:11987.15},LS6:{g:158382,m:12183.15},
+    LS7:{g:160928,m:12379.15},LS8:{g:163479,m:12575.30},LS9:{g:166027,m:12771.35},
+    LS10:{g:168577,m:12967.45},LS11:{g:171124,m:13163.40},LS12:{g:173674,m:13359.50},
+    LS13:{g:176221,m:13555.45},LS14:{g:178771,m:13751.65},LS15:{g:181318,m:13947.60},
+    LS16:{g:183868,m:14143.65},LS17:{g:186418,m:14339.85},LS18:{g:188602,m:14507.85},
+    LS19:{g:190785,m:14675.80},LS20:{g:192971,m:14843.90},LS21:{g:195156,m:15011.95},
+    LS22:{g:197339,m:15179.95},LS23:{g:199524,m:15348.00},LS24:{g:201709,m:15516.00},
+    LS25:{g:203891,m:15683.90},LS26:{g:206077,m:15852.10},LS27:{g:208262,m:16020.15},
+    LS28:{g:210446,m:16188.15},LS29:{g:212631,m:16356.15}
+  },
+  25:{
+    LS1:{g:156181,m:12013.95},LS2:{g:158914,m:12224.15},LS3:{g:161645,m:12434.25},
+    LS4:{g:164381,m:12644.65},LS5:{g:167115,m:12854.95},LS6:{g:169847,m:13065.15},
+    LS7:{g:172582,m:13275.55},LS8:{g:175314,m:13485.75},LS9:{g:178045,m:13695.80},
+    LS10:{g:180779,m:13906.10},LS11:{g:183513,m:14116.40},LS12:{g:186246,m:14326.70},
+    LS13:{g:188977,m:14536.70},LS14:{g:191712,m:14747.10},LS15:{g:194447,m:14957.40},
+    LS16:{g:197181,m:15167.75},LS17:{g:199912,m:15377.80},LS18:{g:202256,m:15558.15},
+    LS19:{g:204598,m:15738.30},LS20:{g:206941,m:15918.65},LS21:{g:209283,m:16098.65},
+    LS22:{g:211625,m:16278.80},LS23:{g:213967,m:16459.05},LS24:{g:216311,m:16639.30},
+    LS25:{g:218653,m:16819.45},LS26:{g:220997,m:16999.85},LS27:{g:223340,m:17180.00},
+    LS28:{g:225683,m:17360.25},LS29:{g:228022,m:17540.20}
+  }
+};
+
+// ── Band definitions (directly from Merkblatt) ─────────────────────────────
+// Each entry: { mMin, mMax (null=open), lsMin, lsMax (null=open) }
+const BANDS = {
+  OA_22: [
+    {mMin:1,  mMax:12,  lsMin:12, lsMax:15},
+    {mMin:13, mMax:24,  lsMin:13, lsMax:17},
+    {mMin:25, mMax:36,  lsMin:14, lsMax:19},
+    {mMin:37, mMax:48,  lsMin:15, lsMax:21},
+    {mMin:49, mMax:null,lsMin:16, lsMax:null}
+  ],
+  OA_23: [
+    {mMin:49, mMax:60,  lsMin:16, lsMax:23},
+    {mMin:61, mMax:72,  lsMin:17, lsMax:25},
+    {mMin:73, mMax:84,  lsMin:18, lsMax:27},
+    {mMin:85, mMax:null,lsMin:19, lsMax:null}
+  ],
+  LOA_24: [
+    {mMin:49, mMax:60,  lsMin:12, lsMax:15},
+    {mMin:61, mMax:72,  lsMin:14, lsMax:19},
+    {mMin:73, mMax:84,  lsMin:16, lsMax:23},
+    {mMin:85, mMax:96,  lsMin:17, lsMax:25},
+    {mMin:97, mMax:null,lsMin:18, lsMax:null}
+  ],
+  LOA_25: [
+    {mMin:73, mMax:84,  lsMin:16, lsMax:23},
+    {mMin:85, mMax:96,  lsMin:17, lsMax:25},
+    {mMin:97, mMax:null,lsMin:18, lsMax:null}
+  ]
+};
+
+function findBand(key, months) {
+  return BANDS[key].find(b => months >= b.mMin && (b.mMax === null || months <= b.mMax)) || null;
+}
+
+// ── State ──────────────────────────────────────────────────────────────────
+let S = {funktion:null,fmh:null,exp:24,mentoring:null,zusatz:null,leitung:null,komp:null,admin:null,habil:null,mme:null,kurse:null};
+let cur = 1;
+
+// ── Navigation ─────────────────────────────────────────────────────────────
+function goStep(n) {
+  if (n > cur && !validate()) return;
+  document.getElementById('step'+cur).classList.remove('active');
+  cur = n;
+  document.getElementById('step'+cur).classList.add('active');
+  for (let i=1;i<=4;i++) {
+    const el = document.getElementById('ps'+i);
+    el.className = 'ps' + (i < cur ? ' done' : i === cur ? ' active' : '');
+  }
+  document.getElementById('prog-label').textContent = cur < 4 ? `Schritt ${cur} von 3` : 'Ergebnis';
+  if (cur === 3) syncSections();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function validate() {
+  if (cur === 1) {
+    let ok = true;
+    if (!S.funktion) { document.getElementById('err-funktion').style.display='block'; ok=false; }
+    else document.getElementById('err-funktion').style.display='none';
+    if (!S.fmh) { document.getElementById('err-fmh').style.display='block'; ok=false; }
+    else document.getElementById('err-fmh').style.display='none';
+    return ok;
+  }
+  return true;
+}
+
+function syncSections() {
+  const loa = S.funktion === 'LOA';
+  document.getElementById('sec-oa').style.display = loa ? 'none' : 'block';
+  document.getElementById('sec-loa').classList.toggle('vis', loa);
+}
+
+// ── Inputs ─────────────────────────────────────────────────────────────────
+function pickRadio(el, name, val) {
+  document.querySelectorAll(`[name="${name}"]`).forEach(r => r.closest('.radio-card').classList.remove('sel'));
+  el.classList.add('sel');
+  S[name] = val;
+}
+function pickToggle(name, val) {
+  S[name] = val;
+  document.getElementById('tb-'+name+'-ja').classList.toggle('sel', val==='ja');
+  document.getElementById('tb-'+name+'-nein').classList.toggle('sel', val==='nein');
+}
+function onSlider() {
+  const v = +document.getElementById('sl').value;
+  S.exp = v;
+  document.getElementById('sl-val').textContent = v + ' Mt.';
+  document.getElementById('exp-input').value = v;
+}
+function onInput() {
+  let v = Math.max(0, Math.min(300, +document.getElementById('exp-input').value || 0));
+  S.exp = v;
+  document.getElementById('sl').value = Math.min(v, 180);
+  document.getElementById('sl-val').textContent = v + ' Mt.';
+}
+
+// ── Calculation ────────────────────────────────────────────────────────────
+function calc() {
+  // Manually transition to step 4 (bypass validation on forward)
+  document.getElementById('step'+cur).classList.remove('active');
+  cur = 4;
+  document.getElementById('step4').classList.add('active');
+  for (let i=1;i<=4;i++) {
+    const el = document.getElementById('ps'+i);
+    el.className = 'ps' + (i < 4 ? ' done' : ' active');
+  }
+  document.getElementById('prog-label').textContent = 'Ergebnis';
+  window.scrollTo({top:0,behavior:'smooth'});
+
+  const mt = S.exp;
+  const fmh2 = S.fmh === '2';
+  let lk, band, notes = [];
+
+  if (S.funktion === 'OA') {
+    const canLK23 = mt > 48 && S.mentoring === 'ja';
+    if (canLK23) {
+      lk = 23;
+      band = findBand('OA_23', mt);
+      notes.push({t:'info',i:'ℹ️',tx:'LK 23 erfordert einen <strong>separaten Antrag</strong> durch den/die Klinik-/Institutsdirektor:in an die Medizin-Bereichsleitung.'});
+    } else {
+      lk = 22;
+      band = findBand('OA_22', mt);
+      if (mt > 48 && S.mentoring !== 'ja')
+        notes.push({t:'warn',i:'⚠️',tx:'Sie erfüllen die Erfahrungsvoraussetzung für LK 23 (>48 OA-Monate), aber das Kriterium <strong>Mentoring &amp; Fachweiterbildung</strong> ist nicht erfüllt. Mit Übernahme dieser Aufgabe wäre eine Einstufung in LK 23 möglich.'});
+    }
+  } else { // LOA
+    const extra = S.habil==='ja' || fmh2 || S.mme==='ja';
+    const lk25ok = S.zusatz==='ja' && S.leitung==='ja' && S.komp==='sehr_hoch' && S.admin==='ja' && extra && mt > 72;
+    const lk24ok = S.zusatz==='ja' && S.leitung==='ja' && mt > 48;
+
+    if (lk25ok) {
+      lk = 25;
+      band = findBand('LOA_25', mt);
+    } else if (lk24ok) {
+      lk = 24;
+      band = findBand('LOA_24', mt);
+      if (mt > 72) {
+        if (S.komp !== 'sehr_hoch') notes.push({t:'warn',i:'⚠️',tx:'LK 25 setzt <strong>sehr hohe Komplexität</strong> des geführten Bereichs voraus.'});
+        if (S.admin !== 'ja')       notes.push({t:'warn',i:'⚠️',tx:'LK 25 erfordert <strong>administrative &amp; personelle Führungsaufgaben</strong> (Zuweisermanagement, Klinikrepräsentation, Fachgesellschaft o.ä.).'});
+        if (!extra)                 notes.push({t:'warn',i:'⚠️',tx:'LK 25 benötigt mindestens eines der Zusatzkriterien: <strong>Habilitation</strong>, <strong>2. FMH</strong> oder <strong>Master Medical Education</strong>.'});
+      }
+      if (mt <= 72) notes.push({t:'warn',i:'⚠️',tx:'LK 25 setzt <strong>mehr als 72 OA-Monate</strong> voraus.'});
+    } else {
+      lk = 24; band = null;
+      notes.push({t:'warn',i:'⚠️',tx:'Die Grundvoraussetzungen für LOA LK 24 sind nicht vollständig erfüllt. Erforderlich: FMH + Zusatzausbildung + <strong>&gt;48 OA-Monate</strong> + Fachliche Leitung Spezialgebiet.'});
+      if (S.zusatz !== 'ja') notes.push({t:'warn',i:'⚠️',tx:'<strong>Zusatzausbildung</strong> (klinischer Schwerpunkt / Subspezialisierung) fehlt.'});
+      if (S.leitung !== 'ja') notes.push({t:'warn',i:'⚠️',tx:'<strong>Fachliche Führung</strong> eines Spezialgebiets ist Pflichtvoraussetzung für LOA.'});
+      if (mt <= 48) notes.push({t:'warn',i:'⚠️',tx:'LOA setzt <strong>mehr als 48 Erfahrungsmonate</strong> als OA voraus.'});
+    }
+    notes.push({t:'info',i:'ℹ️',tx:'Beförderung zur LOA erfordert einen <strong>formellen Antrag</strong> des Klinik-/Institutsdirektors an die Medizin-Bereichsleitung und deren Genehmigung.'});
+  }
+
+  if (S.kurse === 'laufend' || S.kurse === 'nein')
+    notes.push({t:'warn',i:'📋',tx:'ADI Pflichtkurse müssen bei externem Eintritt innerhalb von <strong>2 Jahren</strong> vollständig absolviert werden.'});
+
+  render(lk, band, notes);
+}
+
+// ── Render ─────────────────────────────────────────────────────────────────
+const chf  = v => v == null ? '—' : new Intl.NumberFormat('de-CH',{minimumFractionDigits:2,maximumFractionDigits:2}).format(v);
+const chf0 = v => v == null ? '—' : new Intl.NumberFormat('de-CH',{minimumFractionDigits:0,maximumFractionDigits:0}).format(v);
+const sal  = (lk, ls) => ls ? T[lk]['LS'+ls] : null;
+
+function render(lk, band, notes) {
+  const fname = lk <= 23 ? 'Oberarzt / Oberärztin (OA)' : 'Leitender Oberarzt / Leitende Oberärztin (LOA)';
+  const openEnded = band?.lsMax === null;
+
+  // LS label
+  const lsLabel = !band ? '—' : openEnded ? `LS ${band.lsMin}+` : `LS ${band.lsMin} – ${band.lsMax}`;
+
+  // Salary range
+  let salMin = null, salMax = null, grundMin = null, grundMax = null;
+  if (band) {
+    const lo = sal(lk, band.lsMin);
+    salMin = lo?.m; grundMin = lo?.g;
+    if (!openEnded) {
+      const hi = sal(lk, band.lsMax);
+      salMax = hi?.m; grundMax = hi?.g;
+    }
+  }
+  const salLabel   = salMin == null ? '—' : openEnded ? `ab CHF ${chf(salMin)}`  : `CHF ${chf(salMin)} – ${chf(salMax)}`;
+  const grundLabel = grundMin == null ? '—' : openEnded ? `ab CHF ${chf0(grundMin)}` : `CHF ${chf0(grundMin)} – ${chf0(grundMax)}`;
+
+  const noteHtml = notes.map(n =>
+    `<div class="ii ${n.t}"><span class="ii-icon">${n.i}</span><span class="ii-text">${n.tx}</span></div>`
+  ).join('');
+
+  document.getElementById('result-body').innerHTML = `
+    <div class="res-head">
+      <div class="res-badge"><span class="dot"></span>Einreihungsvorschlag</div>
+      <div class="res-main">LK ${lk} / ${lsLabel}</div>
+      <div class="res-sub">${fname}</div>
+    </div>
+
+    <div class="sal-block">
+      <div class="sal-label">Monatslohn (1/13 Grundlohn) · Richtwertband</div>
+      <div class="sal-amount">${salLabel}</div>
+      <div class="sal-per">Lohntabelle LR 01 &amp; 05, gültig ab 1.1.2026</div>
+      <div class="sal-grid">
+        <div class="sal-item">
+          <div class="sal-item-label">Jahresgrundlohn (inkl. 13. ML)</div>
+          <div class="sal-item-val">${grundLabel}</div>
+        </div>
+        <div class="sal-item">
+          <div class="sal-item-label">Lohnklasse / Lohnstufen</div>
+          <div class="sal-item-val">LK ${lk} / ${lsLabel}</div>
+        </div>
+        <div class="sal-item">
+          <div class="sal-item-label">OA-Erfahrung</div>
+          <div class="sal-item-val">${S.exp} Monate (${(S.exp/12).toFixed(1)} J.)</div>
+        </div>
+        <div class="sal-item">
+          <div class="sal-item-label">Gültigkeit</div>
+          <div class="sal-item-val">ab 1. Januar 2026</div>
+        </div>
+      </div>
+    </div>
+
+    ${notes.length ? `<div class="info-list">${noteHtml}</div>` : ''}
+
+    <div class="ii info">
+      <span class="ii-icon">⚖️</span>
+      <span class="ii-text">Lohnstufen sind <strong>Richtwerte gemäss Merkblatt Lohneinstufung OA/LOA (Version 4, gültig ab 1.10.2025)</strong>. Die definitive Einreihung erfolgt durch die Klinik-/Institutsdirektion. Lohnanpassungen ausserhalb der Neueinreihung sind nur innerhalb der jährlichen Lohnrunden möglich.</span>
+    </div>
+  `;
+}
+
+// ── Restart (fixed: direct DOM manipulation, no goStep()) ──────────────────
+function restart() {
+  S = {funktion:null,fmh:null,exp:24,mentoring:null,zusatz:null,leitung:null,komp:null,admin:null,habil:null,mme:null,kurse:null};
+
+  // Reset UI
+  document.querySelectorAll('.radio-card').forEach(c => c.classList.remove('sel'));
+  document.querySelectorAll('.tbtn').forEach(b => b.classList.remove('sel'));
+  document.getElementById('sl').value = 24;
+  document.getElementById('exp-input').value = 24;
+  document.getElementById('sl-val').textContent = '24 Mt.';
+  document.querySelectorAll('.err').forEach(e => e.style.display = 'none');
+
+  // Transition from step 4 → step 1 directly
+  document.getElementById('step4').classList.remove('active');
+  cur = 1;
+  document.getElementById('step1').classList.add('active');
+  for (let i=1;i<=4;i++) {
+    const el = document.getElementById('ps'+i);
+    el.className = 'ps' + (i === 1 ? ' active' : '');
+  }
+  document.getElementById('prog-label').textContent = 'Schritt 1 von 3';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
